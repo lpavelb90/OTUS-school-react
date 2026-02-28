@@ -1,6 +1,6 @@
 const DataViewer = (props) => {
   return (
-    <div className="card">{props.data}</div>
+    <div ref={props.ref} className="card">{props.data}</div>
   )
 }
 

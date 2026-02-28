@@ -1,25 +1,36 @@
-import { useState } from 'react'
 import DataViewer from "./DataViewer"
 import SendButton from "./SendButton"
+import { useSelector, useDispatch } from 'react-redux'
+import { setApiResponse } from '../store/apiResponseSlice'
+import { useRef, useState } from "react"
 
 const SendForm = () => {
-  const [data, setData] = useState('Click the button to see data!')
+  const [defaultDataText, setDefaultDataText] = useState("Click the button to see data!")
+  const dvRef = useRef(null)
+  const dispatch = useDispatch()
+  const apiResponse = useSelector(state => state.apiResponse.data)
 
   const sendButtonClick = () => {
+    setDefaultDataText(null)
+
+    if (apiResponse) {
+      return false
+    }
+
     fetch('https://catfact.ninja/facts')
-     .then(response => { 
+    .then(response => { 
         return response.json()
-     })
-     .then(json => { 
-        setData(JSON.stringify(json, null, 2))
     })
+    .then(json => { 
+        dispatch(setApiResponse(JSON.stringify(json, null, 2)))
+     })
      .catch(error => console.error('Error fetching data:', error))
   }
 
   return (
     <form>
         <SendButton text="Request data" sendButtonClick={sendButtonClick} />
-        <DataViewer data={data} />
+        <DataViewer ref={dvRef} data={defaultDataText || apiResponse} />
     </form>
   )
 }
